@@ -15,22 +15,28 @@ variables:
 
 default:
   image: hashicorp/terraform:1.9.8
-  before_script:
-    - cd terraform
-    - terraform init
 
 validate:
   stage: validate
+  before_script:
+    - cd terraform
+    - terraform init
   script:
     - terraform validate
 
 terraform_plan:
   stage: terraform_plan
+  before_script:
+    - cd terraform
+    - terraform init
   script:
     - terraform plan
 
 terraform_apply:
   stage: terraform_apply
+  before_script:
+    - cd terraform
+    - terraform init
   script:
     - terraform apply -auto-approve
   when: manual
@@ -92,6 +98,9 @@ test:
 
 destroy:
   stage: destroy
+  before_script:
+    - cd terraform
+    - terraform init
   script:
     - terraform destroy -auto-approve
   when: manual
