@@ -28,10 +28,14 @@ validate:
 
 terraform_plan:
   stage: terraform_plan
+  image:
+    name: hashicorp/terraform:1.9.8
+    entrypoint: [""]
   before_script:
     - cd terraform
     - terraform init
   script:
+    - echo "Key starts with $( echo $AWS_ACCESS_KEY_ID | cut -c1-4 )"
     - terraform plan
 
 terraform_apply:
