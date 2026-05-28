@@ -39,3 +39,8 @@ variable availability_zone {
     type = string
     default = "eu-north-1a"
 }
+
+variable "public_key" {
+  description = "SSH public key content"
+  type = string
+}
