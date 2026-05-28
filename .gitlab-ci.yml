@@ -14,7 +14,9 @@ variables:
   TF_VAR_aws_region: "eu-north-1"
 
 default:
-  image: hashicorp/terraform:1.9.8
+  image: 
+    name: hashicorp/terraform:1.9.8
+    entrypoint: [""]
 
 validate:
   stage: validate
@@ -44,7 +46,9 @@ terraform_apply:
 
 generate_inventory:
   stage: generate_inventory
-  image: hashicorp/terraform:1.9.8
+  image:
+    name: hashicorp/terraform:1.9.8
+    entrypoint: [""]
   before_script:
     - cd terraform
     - terraform init
@@ -70,8 +74,11 @@ generate_inventory:
 
 ansible_apply:
   stage: ansible_apply
-  image: cytopia/ansible:latest
+  image:
+    name: cytopia/ansible:latest
+    entrypoint: [""]
   before_script:
+    - apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/devops-key.pem
     - chmod 400 ~/.ssh/devops-key.pem
@@ -83,7 +90,9 @@ ansible_apply:
 
 test:
   stage: test
-  image: hashicorp/terraform:1.9.8
+  image:
+    name: hashicorp/terraform:1.9.8
+    entrypoint: [""]
   before_script:
     - apk add --no-cache curl
   script:
