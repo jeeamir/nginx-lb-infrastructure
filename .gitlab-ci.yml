@@ -74,7 +74,7 @@ generate_inventory:
     - ssh-add ~/.ssh/devops-key.pem
     - LB_IP=$(cat ansible/inventory.ini | grep "lb ansible_host" | awk '{print $2}' | cut -d= -f2)
     - echo 'LB_IP is:' ${LB_IP}
-    - cat ~/.ssh/devops-key.pem | ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "mkdir -p ~/.ssh && cat > ~/.ssh/devops-key.pem && chmod 400 ~/.ssh/devops-key.pem"
+    - cat ~/.ssh/devops-key.pem | ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "sudo rm -f /home/ubuntu/.ssh/devops-key.pem && cat > /home/ubuntu/.ssh/devops-key.pem && chmod 400 /home/ubuntu/.ssh/devops-key.pem"
 
 ansible_apply:
   stage: ansible_apply
