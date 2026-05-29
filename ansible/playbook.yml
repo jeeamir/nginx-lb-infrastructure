@@ -1,0 +1,22 @@
+---
+- name: Placeholder
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Ping
+      ping:
+
+---
+- name: Configure Load Balancer
+  hosts: loadbalancer
+  become: yes
+  roles:
+    - loadbalancer
+
+- name: Configure Backend Servers
+  hosts: backend
+  become: yes
+  roles:
+    - backend
+
+    
