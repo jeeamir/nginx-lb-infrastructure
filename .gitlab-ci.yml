@@ -12,7 +12,7 @@ variables:
   TF_VAR_aws_region: "eu-north-1"
 
 default:
-  image: 
+  image:
     name: hashicorp/terraform:1.9.8
     entrypoint: [""]
 
@@ -43,7 +43,6 @@ terraform_apply:
   script:
     - terraform apply -auto-approve
 
-
 generate_inventory:
   stage: generate_inventory
   image:
@@ -62,8 +61,7 @@ generate_inventory:
     paths:
       - ansible/inventory.ini
 
-ansible_apply:
-  stage: ansible_apply
+.ansible_base: &ansible_base
   image:
     name: cytopia/ansible:latest
     entrypoint: [""]
@@ -76,13 +74,45 @@ ansible_apply:
     - ssh-add ~/.ssh/devops-key.pem
     - LB_IP=$(cat ansible/inventory.ini | grep "lb ansible_host" | awk '{print $2}' | cut -d= -f2)
     - echo 'LB_IP is:' ${LB_IP}
-    - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
-    - scp -o StrictHostKeyChecking=no ~/.ssh/devops-key.pem ubuntu@${LB_IP}:~/.ssh/devops-key.pem
-    - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "chmod 400 ~/.ssh/devops-key.pem"
+    - cat ~/.ssh/devops-key.pem | ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "mkdir -p ~/.ssh && cat > ~/.ssh/devops-key.pem && chmod 400 ~/.ssh/devops-key.pem"
+
+ansible_apply:
+  stage: ansible_apply
+  <<: *ansible_base
   script:
     - cd ansible
     - ansible-playbook -i inventory.ini playbook.yml
       --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+
+ansible_least_conn:
+  stage: ansible_apply
+  <<: *ansible_base
+  script:
+    - cd ansible
+    - ansible-playbook -i inventory.ini playbook.yml
+      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+      -e "lb_method=least_conn"
+  when: manual
+
+ansible_ip_hash:
+  stage: ansible_apply
+  <<: *ansible_base
+  script:
+    - cd ansible
+    - ansible-playbook -i inventory.ini playbook.yml
+      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+      -e "lb_method=ip_hash"
+  when: manual
+
+ansible_weighted:
+  stage: ansible_apply
+  <<: *ansible_base
+  script:
+    - cd ansible
+    - ansible-playbook -i inventory.ini playbook.yml
+      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+      -e "lb_method=weighted"
+  when: manual
 
 test:
   stage: test
@@ -109,5 +139,3 @@ destroy:
   script:
     - terraform destroy -auto-approve
   when: manual
-  
-    
