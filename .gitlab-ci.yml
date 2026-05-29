@@ -67,7 +67,7 @@ generate_inventory:
       backend2 ansible_host=${B2_IP} ansible_user=ubuntu
 
       [backend:vars]
-      ansible_ssh_common_args='-o StrictHostKeyChecking=no -o ProxyJump=ubuntu@${LB_IP}'
+      ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ProxyJump=ubuntu@${LB_IP} -o ForwardAgent=yes'
       EOF
   artifacts:
     paths:
@@ -87,8 +87,7 @@ ansible_apply:
     - ssh-add ~/.ssh/devops-key.pem
   script:
     - cd ansible
-    - ansible-playbook -i inventory.ini playbook.yml
-      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+    - ansible-playbook -i inventory.ini playbook.yml --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ForwardAgent=yes"
 
 test:
   stage: test
