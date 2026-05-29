@@ -86,7 +86,7 @@ ansible_apply:
     - eval $(ssh-agent -s)
     - ssh-add ~/.ssh/devops-key.pem
     - LB_IP=$(cat ansible/inventory.ini | grep "lb ansible_host" | awk '{print $2}' | cut -d= -f2)
-    - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
+    - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "rm -rf ~/.ssh && mkdir -p ~/.ssh && chmod 700 ~/.ssh"
     - scp -o StrictHostKeyChecking=no ~/.ssh/devops-key.pem ubuntu@${LB_IP}:~/.ssh/devops-key.pem
     - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "chmod 400 ~/.ssh/devops-key.pem"
   script:
