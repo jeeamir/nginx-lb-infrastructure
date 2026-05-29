@@ -88,6 +88,7 @@ ansible_apply:
   script:
     - cd ansible
     - ansible-playbook -i inventory.ini playbook.yml
+      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 
 test:
   stage: test
