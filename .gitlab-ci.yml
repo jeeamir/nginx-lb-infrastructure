@@ -42,7 +42,6 @@ terraform_apply:
     - terraform init
   script:
     - terraform apply -auto-approve
-  when: manual
 
 
 generate_inventory:
