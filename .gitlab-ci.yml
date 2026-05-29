@@ -85,10 +85,14 @@ ansible_apply:
     - chmod 400 ~/.ssh/devops-key.pem
     - eval $(ssh-agent -s)
     - ssh-add ~/.ssh/devops-key.pem
+    - LB_IP=$(cat ansible/inventory.ini | grep "lb ansible_host" | awk '{print $2}' | cut -d= -f2)
+    - scp -o StrictHostKeyChecking=no ~/.ssh/devops-key.pem ubuntu@${LB_IP}:~/.ssh/devops-key.pem
+    - ssh -o StrictHostKeyChecking=no ubuntu@${LB_IP} "chmod 400 ~/.ssh/devops-key.pem"
   script:
     - cd ansible
-    - ansible-playbook -i inventory.ini playbook.yml --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ForwardAgent=yes"
-
+    - ansible-playbook -i inventory.ini playbook.yml
+      --ssh-extra-args="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+      
 test:
   stage: test
   image:
