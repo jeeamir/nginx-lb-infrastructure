@@ -1,0 +1,45 @@
+---
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Create web root directory
+  file:
+    path: /var/www/html
+    state: directory
+    mode: '0755'
+
+- name: Create index.html
+  copy:
+    content: "Hello from {{ inventory_hostname }}\n"
+    dest: /var/www/html/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: Copy backend nginx config
+  template:
+    src: nginx_backend.conf.j2
+    dest: /etc/nginx/sites-available/backend.conf
+
+- name: Enable backend config
+  file:
+    src: /etc/nginx/sites-available/backend.conf
+    dest: /etc/nginx/sites-enabled/backend.conf
+    state: link
+
+- name: Remove default nginx config
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Validate nginx config
+  command: nginx -t
+
+- name: Restart nginx
+  service:
+    name: nginx
+    state: restarted
+    enabled: yes
