@@ -33,3 +33,14 @@ variable project_name {
     type = string
     default = "nginx-lb-infrastructure"
 }
+
+variable availability_zone {
+    description = "availability zone for the instances"
+    type = string
+    default = "eu-north-1a"
+}
+
+variable "public_key" {
+  description = "SSH public key content"
+  type = string
+}
