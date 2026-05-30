@@ -1,0 +1,27 @@
+upstream backend {
+{% if lb_method == 'least_conn' %}
+    least_conn;
+{% elif lb_method == 'ip_hash' %}
+    ip_hash;
+{% endif %}
+{% if lb_method == 'weighted' %}
+    server {{ hostvars['backend1']['ansible_host'] }}:8080 weight=3;
+    server {{ hostvars['backend2']['ansible_host'] }}:8080 weight=1;
+{% elif lb_method == 'ip_hash' %}
+    server {{ hostvars['backend1']['ansible_host'] }}:8080;
+    server {{ hostvars['backend2']['ansible_host'] }}:8080;
+{% else %}
+    server {{ hostvars['backend1']['ansible_host'] }}:8080 max_fails=3 fail_timeout=30s;
+    server {{ hostvars['backend2']['ansible_host'] }}:8080 max_fails=3 fail_timeout=30s;
+{% endif %}
+}
+
+server {
+    listen 80;
+    location / {
+        proxy_pass http://backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

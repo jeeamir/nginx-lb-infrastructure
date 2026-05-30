@@ -1,0 +1,12 @@
+---
+- name: Configure Load Balancer
+  hosts: loadbalancer
+  become: yes
+  roles:
+    - loadbalancer
+
+- name: Configure Backend Servers
+  hosts: backend
+  become: yes
+  roles:
+    - backend
