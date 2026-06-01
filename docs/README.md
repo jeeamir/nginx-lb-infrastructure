@@ -17,7 +17,7 @@ The infrastructure consists of three EC2 instances inside a VPC:
 - **NAT Gateway** — allows backend servers to access the internet 
   (e.g. to install Nginx) without having a public IP
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/arch.drawio.png)
 
 ## Tools Used
 - **Terraform** — creates all AWS infrastructure: VPC, subnets, 
